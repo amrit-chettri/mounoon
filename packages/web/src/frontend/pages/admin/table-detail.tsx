@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "wouter";
+import { ReceiptText } from "lucide-react";
 import { AdminLayout } from "../../components/admin-layout";
 import { Btn, Card, ErrorBox, Input, Loading, Modal, money, StatusBadge, TableStatusPill, type TableStatusKey } from "../../components/kit";
 import { pageItems, Pagination } from "../../components/pagination";
@@ -132,23 +133,29 @@ function TableDetail() {
           </div>
 
           <aside className="space-y-6">
-            <Card>
-              <h2 className="font-display text-xl">Combined bill</h2>
-              {current.finalized && <div className="mt-3 space-y-1">
+            <section className="hk-raised overflow-hidden rounded-2xl">
+              <header className="flex items-center gap-3 border-b border-[var(--hk-line)] px-5 py-4">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#fcece4] text-[var(--hk-blue)]"><ReceiptText size={19} aria-hidden="true" /></span>
+                <div>
+                  <h2 className="font-display text-lg font-bold">Combined bill</h2>
+                  <p className="mt-0.5 text-xs text-[var(--hk-muted)]">Session #{current.session.sessionNumber}</p>
+                </div>
+              </header>
+              {current.finalized && <div className="mx-5 mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3">
                 <StatusBadge tone="warn">Finalized by customer</StatusBadge>
-                <p className="text-sm text-[var(--hk-muted)]">Verify payment before closing the session.</p>
+                <p className="mt-1.5 text-xs leading-5 text-amber-900">Verify payment before closing the session.</p>
               </div>}
-              <dl className="mt-3 space-y-2 text-sm">
+              <dl className="space-y-3 px-5 py-4 text-sm">
                 <Row label="Subtotal" value={money(current.bill.subtotalCents, current.currency)} />
                 <Row label="Discount" value={`− ${money(current.bill.discountCents, current.currency)}`} />
                 <Row label={`Tax (${(current.bill.taxRateBps / 100).toFixed(current.bill.taxRateBps % 100 ? 2 : 0)}%)`} value={money(current.bill.taxCents, current.currency)} />
-                <div className="flex justify-between border-t border-[var(--hk-line)] pt-3 text-base font-bold">
-                  <dt>Total</dt>
-                  <dd className="tabular-nums">{money(current.bill.totalCents, current.currency)}</dd>
+                <div className="flex items-end justify-between gap-3 rounded-xl border border-[#f1d2c3] bg-[#fff7f2] px-4 py-3">
+                  <dt className="text-sm font-semibold">Amount due</dt>
+                  <dd className="font-display text-2xl font-bold tabular-nums">{money(current.bill.totalCents, current.currency)}</dd>
                 </div>
               </dl>
               {!current.finalized && <form
-                className="mt-5 border-t border-[var(--hk-line)] pt-4"
+                className="border-t border-[var(--hk-line)] bg-[var(--hk-tint)] px-5 py-4"
                 onSubmit={(e) => {
                   e.preventDefault();
                   const value = Math.round(Number(discountInput) * 100);
@@ -156,15 +163,15 @@ function TableDetail() {
                   setDiscount.mutate({ id: current.session.id, discountCents: value }, { onSuccess: () => setDiscountInput("") });
                 }}
               >
-                <label className="flex flex-col gap-1.5 text-sm">
-                  <span className="font-medium">Flat discount ({current.currency})</span>
-                  <div className="flex min-w-0 gap-2">
-                    <Input className="min-w-0 flex-1" inputMode="decimal" placeholder={String(current.bill.discountCents / 100)} value={discountInput} onChange={(e) => setDiscountInput(e.target.value)} />
-                    <Btn className="shrink-0" type="submit" variant="secondary" disabled={setDiscount.isPending || discountInput === ""}>Apply</Btn>
-                  </div>
+                <label className="flex flex-col gap-2 text-sm">
+                  <span className="font-semibold">Apply flat discount <span className="font-normal text-[var(--hk-muted)]">({current.currency})</span></span>
+                  <span className="flex min-w-0 gap-2">
+                    <Input className="min-w-0 flex-1 bg-white" inputMode="decimal" placeholder={String(current.bill.discountCents / 100)} value={discountInput} onChange={(e) => setDiscountInput(e.target.value)} />
+                    <Btn className="shrink-0" type="submit" variant="secondary" disabled={setDiscount.isPending || discountInput === ""}>{setDiscount.isPending ? "Applying…" : "Apply discount"}</Btn>
+                  </span>
                 </label>
               </form>}
-            </Card>
+            </section>
           </aside>
         </div>
       )}
