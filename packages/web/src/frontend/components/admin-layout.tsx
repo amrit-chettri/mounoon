@@ -47,11 +47,11 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   }, [mobileMenuOpen]);
 
   return (
-    <div className="min-h-screen p-3 sm:p-4 md:flex md:items-start md:gap-6 md:p-4 xl:gap-8 xl:p-6 print:block print:p-0">
-      <aside className="hk-raised no-print overflow-hidden rounded-xl md:sticky md:top-4 md:flex md:max-h-[calc(100dvh-2rem)] md:min-h-[min(36rem,calc(100dvh-2rem))] md:w-56 md:shrink-0 md:flex-col md:overflow-auto md:rounded-2xl xl:top-6 xl:max-h-[calc(100dvh-3rem)] xl:w-60">
+    <div className="admin-shell min-h-screen p-3 sm:p-4 md:flex md:items-start md:gap-4 md:p-4 print:block print:bg-white print:p-0">
+      <aside className="admin-sidebar no-print overflow-hidden rounded-xl md:sticky md:top-4 md:flex md:h-[calc(100dvh-2rem)] md:max-h-[calc(100dvh-2rem)] md:min-h-[min(36rem,calc(100dvh-2rem))] md:w-60 md:shrink-0 md:flex-col md:overflow-auto md:rounded-2xl">
         <div className="flex items-center justify-between gap-3 px-4 py-3 md:block md:px-4 md:pt-5">
           <Link href="/admin" className="flex min-w-0 items-center gap-2.5 rounded-lg">
-            <span className="min-w-0"><span className="hk-kicker block">Staff</span><span className="font-display block truncate leading-tight">{restaurantDisplayName(restaurant?.name) ?? "Staff dashboard"}</span></span>
+            <span className="font-display block truncate text-xl font-bold tracking-tight text-white">mounoon</span>
           </Link>
           <button
             ref={mobileMenuToggle}
@@ -69,7 +69,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           id="admin-workspace-menu"
           className={`${mobileMenuOpen ? "block" : "hidden"} max-h-[calc(100dvh-5rem)] overflow-y-auto pb-2 md:flex md:max-h-none md:flex-1 md:flex-col md:overflow-visible md:pb-0`}
         >
-          <Link href="/admin/restaurants" className="mx-4 mt-2 inline-block text-xs font-semibold text-[var(--hk-blue)] hover:underline md:mt-3">Switch restaurant</Link>
+          <p className="mx-4 mt-4 px-1 text-[10px] font-semibold tracking-[.16em] text-slate-400 md:mt-7">WORKSPACE</p>
           <nav aria-label="Staff workspace" className="mx-3 flex shrink-0 flex-col gap-1 px-1 py-2">
             {NAV.filter((n) => !n.ownerOnly || restaurant?.role === "owner").map((n) => {
               const active = n.exact ? location === n.href : location.startsWith(n.href);
@@ -87,27 +87,41 @@ export function AdminLayout({ children }: { children: ReactNode }) {
               );
             })}
           </nav>
-          <div className="mx-4 mt-2 grid grid-cols-2 items-center gap-x-3 gap-y-2 border-t border-[var(--hk-line)] py-3 md:mt-auto md:flex md:flex-col md:items-start md:gap-0 md:py-4">
-            <p className="col-span-2 truncate text-xs text-[var(--hk-muted)] md:col-span-1">{data?.user.name}</p>
-            {restaurant && <Link href={storefrontMenu(restaurant.id)} className="min-w-0 break-words text-xs font-semibold text-[var(--hk-blue)] hover:underline md:mt-2 md:block">Customer menu</Link>}
-            {restaurant?.role === "owner" && <div className="min-w-0"><MenuQr key={restaurant.id} restaurantId={restaurant.id} restaurantName={restaurantDisplayName(restaurant.name) ?? restaurant.name} /></div>}
-            <Link href="/admin/account" className="min-w-0 break-words text-xs font-semibold text-[var(--hk-blue)] hover:underline md:mt-2 md:block">My account</Link>
-            {restaurant?.role === "owner" && <Link href="/admin/billing" className="min-w-0 break-words text-xs font-semibold text-[var(--hk-blue)] hover:underline md:mt-2 md:block">Billing</Link>}
-            <Btn
-              variant="ghost"
-              size="sm"
-              className="h-10 min-w-0 justify-start px-2 md:mt-2 md:h-8 md:px-0"
-              onClick={async () => {
-                await authClient.signOut();
-                window.location.assign("/admin/login");
-              }}
-            >
-              Sign out
-            </Btn>
+          <div className="mx-4 mt-2 border-t border-white/15 py-3 md:mt-auto md:py-4">
+            {restaurant && (
+              <div className="mb-3 flex min-w-0 items-center gap-2.5">
+                <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-[#f28a60] text-[10px] font-bold text-white">
+                  {(restaurantDisplayName(restaurant.name) ?? restaurant.name).slice(0, 2).toUpperCase()}
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-xs font-semibold text-white">{restaurantDisplayName(restaurant.name) ?? restaurant.name}</span>
+                  <span className="admin-sidebar-muted block text-[10px] capitalize">{restaurant.role === "owner" ? "Restaurant owner" : "Restaurant admin"}</span>
+                </span>
+              </div>
+            )}
+            <p className="mb-2 truncate text-[11px] text-slate-400">{data?.user.name}</p>
+            <div className="grid grid-cols-2 gap-x-3 gap-y-2 md:grid-cols-1">
+              <Link href="/admin/restaurants" className="admin-sidebar-muted text-xs font-medium hover:underline">Switch restaurant</Link>
+              {restaurant && <Link href={storefrontMenu(restaurant.id)} className="admin-sidebar-muted min-w-0 break-words text-xs font-medium hover:underline">Customer menu</Link>}
+              {restaurant?.role === "owner" && <div className="min-w-0"><MenuQr key={restaurant.id} restaurantId={restaurant.id} restaurantName={restaurantDisplayName(restaurant.name) ?? restaurant.name} /></div>}
+              <Link href="/admin/account" className="admin-sidebar-muted min-w-0 break-words text-xs font-medium hover:underline">My account</Link>
+              {restaurant?.role === "owner" && <Link href="/admin/billing" className="admin-sidebar-muted min-w-0 break-words text-xs font-medium hover:underline">Billing</Link>}
+              <Btn
+                variant="ghost"
+                size="sm"
+                className="h-9 min-w-0 justify-start px-0 text-xs text-slate-300 hover:bg-white/10 hover:text-white md:mt-1"
+                onClick={async () => {
+                  await authClient.signOut();
+                  window.location.assign("/admin/login");
+                }}
+              >
+                Sign out
+              </Btn>
+            </div>
           </div>
         </div>
       </aside>
-      <main className="mx-auto w-full min-w-0 max-w-[90rem] flex-1 p-4 sm:p-6 md:px-0 md:pt-4 md:pr-2 xl:pr-4 print:p-0">{children}</main>
+      <main className="admin-main mx-auto w-full min-w-0 max-w-[90rem] flex-1 p-4 sm:p-6 md:px-7 md:py-6 xl:px-9 print:border-0 print:bg-white print:p-0">{children}</main>
     </div>
   );
 }

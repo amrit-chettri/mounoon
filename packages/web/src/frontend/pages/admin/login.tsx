@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { AlertCircle, ArrowRight, Eye, EyeOff, KeyRound, Lock, Mail, Phone, X } from "lucide-react";
+import { AlertCircle, ArrowRight, Eye, EyeOff, Lock, Mail, Phone } from "lucide-react";
 import { Link, Redirect } from "wouter";
 import { authClient, isAdmin } from "../../lib/auth";
 import { normalizePhone, isValidPhone } from "../../../shared/phone";
@@ -14,8 +14,6 @@ export default function AdminLogin() {
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [forgotOpen, setForgotOpen] = useState(false);
-  const [forgotPhone, setForgotPhone] = useState("");
 
   if (isAdmin(session.data?.user)) return <Redirect to="/admin" />;
 
@@ -62,7 +60,7 @@ export default function AdminLogin() {
 
         {error && <div role="alert" className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"><AlertCircle size={16} className="shrink-0 text-rose-500" /><span>{error}</span></div>}
 
-        <div className="flex items-center justify-between gap-2 pt-0.5"><label className="inline-flex cursor-pointer select-none items-center gap-2 py-1"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 cursor-pointer rounded border-slate-300 text-[#1D4ED8]" /><span className="text-xs font-medium text-slate-600 sm:text-[13px]">Remember this device</span></label><button type="button" onClick={() => setForgotOpen(true)} className="py-1 text-xs font-semibold text-[#1D4ED8] hover:text-blue-800 hover:underline sm:text-[13px]">Forgot password?</button></div>
+        <div className="flex items-center justify-between gap-2 pt-0.5"><label className="inline-flex cursor-pointer select-none items-center gap-2 py-1"><input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="h-4 w-4 cursor-pointer rounded border-slate-300 text-[#1D4ED8]" /><span className="text-xs font-medium text-slate-600 sm:text-[13px]">Remember this device</span></label><Link href="/admin/recover" className="py-1 text-xs font-semibold text-[#1D4ED8] hover:text-blue-800 hover:underline sm:text-[13px]">Forgot password?</Link></div>
 
         <button type="submit" disabled={busy} className="flex w-full items-center justify-center gap-2.5 rounded-xl bg-[#1D4ED8] px-4 py-3.5 text-sm font-bold text-white shadow-sm transition-all hover:bg-blue-800 active:scale-[0.99] disabled:opacity-60"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-white/15"><Lock size={14} /></span><span>{busy ? "Signing in to Kitchen Dashboard..." : "Sign In to Dashboard"}</span><ArrowRight size={16} /></button>
 
@@ -72,7 +70,6 @@ export default function AdminLogin() {
 
       <div className="mt-6 space-y-3 border-t border-[#E6DFD5] pt-5 text-center"><p className="text-xs font-medium text-slate-500">New to Mounoon?</p><Link href="/admin/signup" className="block w-full rounded-xl border border-[#E86A33]/45 bg-[#E86A33]/[0.04] px-4 py-3 text-xs font-bold text-[#E86A33] transition-colors hover:bg-[#E86A33]/[0.09] sm:text-sm">Register Your Restaurant</Link></div>
 
-      {forgotOpen && <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-sm"><div className="fade-slide-in w-full max-w-md space-y-4 rounded-3xl border border-[#E6DFD5] bg-white p-6 shadow-2xl"><div className="flex items-center justify-between"><div className="flex items-center gap-2.5"><div className="grid h-9 w-9 place-items-center rounded-xl bg-blue-50 text-[#1D4ED8]"><KeyRound size={20} /></div><div><h3 className="font-display text-base font-bold text-slate-900">Recover Staff Password</h3><p className="text-xs text-slate-500">Verify using your registered phone or security questions</p></div></div><button type="button" aria-label="Close" onClick={() => setForgotOpen(false)} className="rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"><X size={16} /></button></div><div><label className="mb-1 block text-xs font-semibold text-slate-700">Registered Phone Number</label><div className="flex overflow-hidden rounded-xl border border-slate-300"><span className="border-r border-slate-200 bg-[#FAF8F5] px-3 py-2.5 text-xs font-semibold text-slate-700">🇳🇵 +977</span><input type="tel" value={forgotPhone} onChange={(e) => setForgotPhone(e.target.value)} placeholder="98X-XXXXXXX" className="w-full px-3 py-2.5 text-sm outline-none" /></div></div><p className="rounded-xl border border-[#E6DFD5] bg-[#FAF8F5] p-3 text-[11px] text-slate-500">We'll verify your owner security questions and send an instant reset PIN to your registered number.</p><div className="flex justify-end gap-2.5 pt-1"><button type="button" onClick={() => setForgotOpen(false)} className="rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button><button type="button" onClick={() => { setForgotOpen(false); setError(forgotPhone ? "Recovery instructions would be sent to +977 " + forgotPhone : "Please enter your registered phone number first."); }} className="rounded-xl bg-[#1D4ED8] px-4 py-2.5 text-xs font-bold text-white hover:bg-blue-800">Continue Recovery</button></div></div></div>}
     </RestaurantAuthLayout>
   );
 }
